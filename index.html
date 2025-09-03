@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>MyDep — Мобильная версия</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-1:#02040a; --bg-2:#071226;
+    --muted: rgba(255,255,255,0.62);
+    --accent: #7ee7ff; --accent-2:#a8f0ff;
+    --gold: #ffd07a;
+    --glass-border: rgba(255,255,255,0.06);
+    --radius: 14px;
+    font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,Arial;
+    color-scheme: dark;
+  }
+
+  /* mobile-first: single column vertical */
+  html,body{height:100%;margin:0;background:
+    radial-gradient(700px 300px at 10% 5%, rgba(126,231,255,0.06), transparent 8%),
+    radial-gradient(500px 220px at 95% 90%, rgba(168,240,255,0.03), transparent 7%),
+    linear-gradient(180deg,var(--bg-1),var(--bg-2));
+    -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    display:flex; flex-direction:column; }
+  /* safe area */
+  .app{ padding:14px; padding-bottom:88px; max-width:520px; margin:0 auto; width:100%; box-sizing:border-box; }
+
+  header.topbar{
+    display:flex; align-items:center; gap:12px; justify-content:space-between;
+    margin-bottom:12px;
+  }
+  .brand{
+    display:flex; gap:12px; align-items:center;
+  }
+  .logo{
+    width:56px;height:56px;border-radius:14px;display:grid;place-items:center;
+    background: linear-gradient(135deg,#7ee7ff20,#ffd07a10);
+    box-shadow: 0 8px 24px rgba(2,6,23,0.6);
+    flex:0 0 auto;
+  }
+  .brand h1{ margin:0;font-size:18px; font-weight:800; color:#fff; }
+  .brand p{ margin:0; font-size:12px; color:var(--muted); }
+
+  .user-block{ display:flex; flex-direction:column; align-items:flex-end; gap:4px; min-width:80px; }
+  .avatar{
+    width:44px;height:44px;border-radius:10px; display:grid;place-items:center; font-weight:800;
+    background: linear-gradient(135deg,#7ee7ff44,#a8f0ff22); color:#001f24; font-size:14px;
+  }
+  .balance{ font-weight:700; font-size:14px; color:var(--accent-2); }
+
+  .card{
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:var(--radius); padding:12px; border:1px solid var(--glass-border);
+    box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+    margin-bottom:12px;
+  }
+
+  .wheel-wrap{ display:flex; gap:12px; align-items:center; justify-content:center; flex-direction:column; }
+  .wheel{
+    width:86vw; max-width:360px; height:86vw; max-height:360px; border-radius:50%;
+    position:relative; overflow:visible; border:8px solid rgba(255,255,255,0.03);
+    background: conic-gradient(#071226,#031018);
+    box-shadow: 0 12px 40px rgba(2,6,23,0.7), inset 0 6px 20px rgba(255,255,255,0.02);
+    margin:6px auto;
+  }
+  .wheel svg{ width:100%; height:100%; display:block; }
+  .marker{ position:absolute; left:50%; transform:translateX(-50%); top:-10px;
+    width:18px;height:20px;background:linear-gradient(#fff,#f0f0f0); clip-path:polygon(50% 0,0 100%,100% 100%); filter:drop-shadow(0 8px 18px rgba(0,0,0,0.5)); }
+  .wheel-center{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:72px;height:72px;border-radius:999px;
+    display:grid;place-items:center; font-weight:800; color:#001f24; background:linear-gradient(180deg,#7ee7ff22,#ffd07a11);
+    border:1px solid rgba(255,255,255,0.04); box-shadow:0 8px 20px rgba(2,6,23,0.5); }
+
+  .controls-row{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+  .controls-row input[type="number"], .controls-row select, input[type="text"]{
+    flex:1; min-width:120px; padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,0.04);
+    background: rgba(255,255,255,0.02); color:inherit; font-weight:700;
+  }
+  .btn{ padding:12px 14px; border-radius:12px; font-weight:800; font-size:15px; cursor:pointer; border:0;
+    background: linear-gradient(90deg,#7ee7ff33,#ffd07a22); color:#fff; width:100%; box-shadow:0 8px 22px rgba(2,6,23,0.6); }
+  .btn.small{ padding:10px; width:auto; flex:0 0 auto; }
+
+  .slots-row{ display:flex; gap:8px; justify-content:center; align-items:center; margin-top:8px; }
+  .reel{ width:72px;height:72px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.12));
+    display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;border:1px solid rgba(255,255,255,0.04);
+    box-shadow:0 10px 28px rgba(2,6,23,0.6); }
+
+  #diceFace{ font-size:48px; font-weight:900; color:var(--gold); }
+  #historyLog{ max-height:320px; overflow:auto; color:var(--muted); font-size:13px; }
+
+  .row{ display:flex; gap:8px; align-items:center; margin-top:8px; }
+  .row input{ flex:1; padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,0.04); background:rgba(255,255,255,0.02); color:inherit; font-weight:700; }
+
+  nav.bottom-nav{
+    position:fixed; left:0; right:0; bottom:0; height:70px; display:flex; justify-content:center; align-items:center;
+    pointer-events:auto; padding:8px; box-sizing:border-box; background: linear-gradient(180deg, rgba(0,0,0,0.12), rgba(0,0,0,0.24));
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    z-index:999;
+  }
+  .tabs{ max-width:520px; width:100%; display:flex; gap:8px; justify-content:space-between; padding:6px; box-sizing:border-box; }
+  .tabbtn{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:8px 6px; border-radius:12px; background:transparent; color:var(--muted); border:1px solid transparent; font-weight:700; font-size:12px; }
+  .tabbtn.active{ color:#fff; background: linear-gradient(90deg,#7ee7ff33,#ffd07a22); box-shadow:0 8px 22px rgba(2,6,23,0.5); border:1px solid rgba(255,255,255,0.04); }
+
+  #confetti-canvas{ position:fixed; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:1000; }
+  .muted{ color:var(--muted); font-size:13px; }
+  .title-small{ font-size:14px; font-weight:800; margin:0; }
+
+  @media (max-width:340px){
+    .brand h1{ font-size:16px; }
+    .wheel{ width:92vw; height:92vw; }
+    .wheel-center{ width:64px; height:64px; }
+    .reel{ width:60px; height:60px; font-size:26px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+<div class="app" role="application" aria-label="MyDep Mobile Casino">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true" title="Dep">
+        <svg viewBox="0 0 140 140" width="44" height="44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="lg" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0" stop-color="#7ee7ff"/>
+              <stop offset="0.6" stop-color="#9ef2ff"/>
+              <stop offset="1" stop-color="#ffd07a"/>
+            </linearGradient>
+          </defs>
+          <rect x="6" y="6" width="128" height="128" rx="16" fill="url(#lg)" opacity="0.14"/>
+          <text x="50%" y="62%" text-anchor="middle" font-family="Manrope, sans-serif" font-weight="800" font-size="36" fill="white">Dep</text>
+        </svg>
+      </div>
+      <div>
+        <h1 style="margin:0;font-size:16px;">MyDep</h1>
+        <div class="muted">Рулетка · Слоты · Hi-Lo</div>
+      </div>
+    </div>
+
+    <div class="user-block">
+      <div class="avatar" id="avatar">Dep</div>
+      <div class="balance" id="balance">— ₽</div>
+    </div>
+  </header>
+
+  <div class="card" id="authCard">
+    <div style="display:flex;gap:8px;">
+      <input id="regUser" type="text" placeholder="Логин" />
+      <input id="regPass" type="password" placeholder="Пароль" />
+      <button class="btn small" id="btnRegister">Рег</button>
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <input id="loginUser" type="text" placeholder="Логин" />
+      <input id="loginPass" type="password" placeholder="Пароль" />
+      <button class="btn small" id="btnDoLogin">Войти</button>
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <input id="depositAmount" type="number" min="1" placeholder="Пополнить (₽)" />
+      <button class="btn small" id="btn-deposit">Пополнить</button>
+    </div>
+    <div id="authMsg" class="muted" style="margin-top:8px;"></div>
+  </div>
+
+  <section class="card" id="view-roulette">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div class="title-small">Рулетка</div>
+        <div class="muted" style="margin-top:4px;">Число · Цвет · Чёт/Нечёт</div>
+      </div>
+      <div class="muted" id="headerUser">Гость</div>
+    </div>
+
+    <div class="wheel-wrap" style="margin-top:10px;">
+      <div style="position:relative;">
+        <div class="wheel" id="wheel">
+          <div class="marker" aria-hidden="true"></div>
+          <svg viewBox="0 0 220 220" preserveAspectRatio="xMidYMid meet" focusable="false" aria-hidden="true"></svg>
+          <div class="wheel-center" id="wheelCenter">SPIN</div>
+        </div>
+      </div>
+
+      <div style="width:100%; margin-top:10px;">
+        <div class="controls-row">
+          <input id="rouletteBet" type="number" min="1" value="100" placeholder="Ставка" />
+          <select id="rouletteType" style="min-width:120px;">
+            <option value="color">Цвет</option>
+            <option value="odd">Чёт/Нечёт</option>
+            <option value="number">Число</option>
+          </select>
+        </div>
+
+        <div class="controls-row" style="margin-top:8px;">
+          <input id="rouletteChoice" placeholder="red / black / odd / even / число" />
+          <button class="btn" id="spinBtn">Крутить</button>
+        </div>
+
+        <div id="rouletteMsg" class="muted" style="margin-top:8px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="view-slots" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div class="title-small">Слоты</div>
+        <div class="muted" style="margin-top:4px;">Три одинаковых — 20×, две — 2×</div>
+      </div>
+      <div id="slotsWin" class="muted"></div>
+    </div>
+
+    <div style="margin-top:10px; display:flex; flex-direction:column; align-items:center;">
+      <div class="slots-row">
+        <div class="reel" id="r1">🍒</div>
+        <div class="reel" id="r2">🍋</div>
+        <div class="reel" id="r3">⭐</div>
+      </div>
+
+      <div class="controls-row" style="width:100%; margin-top:10px;">
+        <input id="slotBet" type="number" min="1" value="100" />
+        <button class="btn" id="spinSlots">SPIN</button>
+      </div>
+
+      <div id="slotMsg" class="muted" style="margin-top:8px;"></div>
+    </div>
+  </section>
+
+  <section class="card" id="view-hilo" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div class="title-small">Hi-Lo (кубик)</div>
+        <div class="muted" style="margin-top:4px;">High/Low — 1:1. Точное — 6×</div>
+      </div>
+      <div id="hiloWin" class="muted"></div>
+    </div>
+
+    <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px; align-items:center;">
+      <div id="diceFace">—</div>
+
+      <div class="controls-row" style="width:100%;">
+        <input id="hiloBet" type="number" min="1" value="50" />
+        <select id="hiloChoice" style="min-width:120px;">
+          <option value="low">Low (1–3)</option>
+          <option value="high">High (4–6)</option>
+          <option value="exact">Exact</option>
+        </select>
+      </div>
+
+      <div class="controls-row" style="width:100%;">
+        <input id="hiloNumber" type="number" min="1" max="6" placeholder="1–6" style="display:none;" />
+        <button class="btn" id="rollDice">Бросить</button>
+      </div>
+
+      <div id="hiloMsg" class="muted" style="margin-top:6px;"></div>
+    </div>
+  </section>
+
+  <section class="card" id="view-history" style="display:none;">
+    <div class="title-small">История</div>
+    <div id="historyLog" style="margin-top:8px;">Пока нет записей.</div>
+  </section>
+
+  <section class="card" id="view-profile" style="display:none;">
+    <div class="title-small">Профиль</div>
+    <div id="profileInfo" class="muted" style="margin-top:8px;">Зарегистрируйтесь, чтобы начать.</div>
+  </section>
+</div>
+
+<nav class="bottom-nav" aria-label="Навигация">
+  <div class="tabs" role="tablist">
+    <button class="tabbtn active" data-target="roulette" aria-pressed="true">🎯<div style="font-size:11px">Рулетка</div></button>
+    <button class="tabbtn" data-target="slots">🎰<div style="font-size:11px">Слоты</div></button>
+    <button class="tabbtn" data-target="hilo">🎲<div style="font-size:11px">Hi-Lo</div></button>
+    <button class="tabbtn" data-target="history">📜<div style="font-size:11px">История</div></button>
+    <button class="tabbtn" data-target="profile">👤<div style="font-size:11px">Профиль</div></button>
+  </div>
+</nav>
+
+<script>
+/* Исправленная, безопасная инициализация — все обработчики привязываются после DOMContentLoaded. */
+
+document.addEventListener('DOMContentLoaded', () => {
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+  function fmtRub(n){ return (Math.round(n*100)/100).toLocaleString('ru-RU') + ' ₽'; }
+  function nowISO(){ return new Date().toISOString(); }
+  async function sha256Hex(str){
+    if (!crypto?.subtle) return btoa(str);
+    const enc = new TextEncoder().encode(str);
+    const hash = await crypto.subtle.digest('SHA-256', enc);
+    return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+
+  /* storage keys */
+  const STORAGE_KEY = 'mydep_users_v1';
+  const SESSION_KEY = 'mydep_session_v1';
+  const HISTORY_KEY = 'mydep_history_v1';
+
+  function loadUsers(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }catch(e){return{};} }
+  function saveUsers(u){ localStorage.setItem(STORAGE_KEY, JSON.stringify(u)); }
+  function getSession(){ try{ return JSON.parse(localStorage.getItem(SESSION_KEY)); }catch(e){return null;} }
+  function setSession(user){ localStorage.setItem(SESSION_KEY, JSON.stringify({user, at:nowISO()})); }
+  function clearSession(){ localStorage.removeItem(SESSION_KEY); }
+
+  function pushHistory(entry){
+    const arr = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    arr.unshift(entry);
+    if (arr.length>400) arr.length=400;
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(arr));
+  }
+
+  let users = loadUsers();
+  let session = getSession();
+  let currentUser = session?.user || null;
+
+  /* confetti setup (defensive) */
+  const confettiCanvas = $('#confetti-canvas');
+  const ctx = confettiCanvas && confettiCanvas.getContext ? confettiCanvas.getContext('2d') : null;
+  let confettiParticles = [];
+  let confettiAnimationId = null;
+  function resizeConfetti(){ if (confettiCanvas){ confettiCanvas.width = innerWidth; confettiCanvas.height = innerHeight; } }
+  addEventListener('resize', resizeConfetti); resizeConfetti();
+
+  function rand(min,max){ return Math.random()*(max-min)+min; }
+  function makeParticle(x,y){
+    const colors = ['#7ee7ff','#a8f0ff','#ffd07a','#ff8fb2','#a2ffb8','#ffd48a','#b9a8ff'];
+    return { x,y, vx:rand(-6,6), vy:rand(-12,-4), rot:rand(0,Math.PI*2), vr:rand(-0.2,0.2), size:rand(6,14), color: colors[Math.floor(Math.random()*7)], life:0, ttl:Math.floor(rand(60,120)) };
+  }
+  function confettiBurst(x=null,y=null,count=60){
+    if (!ctx) return;
+    const sx = x===null?innerWidth/2:x;
+    const sy = y===null?innerHeight/3:y;
+    for (let i=0;i<count;i++) confettiParticles.push(makeParticle(sx+rand(-60,60), sy+rand(-10,10)));
+    if (!confettiAnimationId) confettiLoop();
+  }
+  function confettiLoop(){
+    if (!ctx) return;
+    ctx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+    for (let i = confettiParticles.length-1; i>=0; i--){
+      const p = confettiParticles[i];
+      p.life++; p.x += p.vx; p.y += p.vy; p.vy += 0.45; p.vx *= 0.99; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.color; ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size*0.6); ctx.restore();
+      if (p.life>p.ttl || p.y>confettiCanvas.height+50) confettiParticles.splice(i,1);
+    }
+    if (confettiParticles.length>0) confettiAnimationId = requestAnimationFrame(confettiLoop);
+    else { ctx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height); if (confettiAnimationId) cancelAnimationFrame(confettiAnimationId); confettiAnimationId=null; }
+  }
+
+  /* UI helpers */
+  function updateUI(){
+    users = loadUsers(); session = getSession(); currentUser = session?.user || null;
+    const headerUser = $('#headerUser'); if (headerUser) headerUser.textContent = currentUser || 'Гость';
+    const avatar = $('#avatar'); if (avatar) avatar.textContent = currentUser ? currentUser.slice(0,3).toUpperCase() : 'Dep';
+    const balance = $('#balance'); if (balance) balance.textContent = (currentUser && users[currentUser]) ? fmtRub(users[currentUser].balance) : '— ₽';
+    const profileInfo = $('#profileInfo'); if (profileInfo){
+      if (currentUser && users[currentUser]) profileInfo.textContent = `Логин: ${currentUser}\nБаланс: ${fmtRub(users[currentUser].balance)}\nСоздан: ${users[currentUser].created}`;
+      else profileInfo.textContent = 'Вы не вошли в систему.';
+    }
+    renderHistory();
+  }
+
+  /* Auth handlers (attach only if elements exist) */
+  const btnRegister = $('#btnRegister');
+  if (btnRegister){
+    btnRegister.addEventListener('click', async ()=> {
+      const u = ($('#regUser') && $('#regUser').value.trim()) || '';
+      const p = ($('#regPass') && $('#regPass').value) || '';
+      if (!u || !p){ const am = $('#authMsg'); if (am) am.textContent='Введите логин и пароль'; return; }
+      users = loadUsers();
+      if (users[u]){ const am = $('#authMsg'); if (am) am.textContent='Пользователь существует'; return; }
+      const hash = await sha256Hex(p);
+      users[u] = { passwordHash: hash, balance: 1000, created: nowISO(), history: [] };
+      saveUsers(users); setSession(u); const am = $('#authMsg'); if (am) am.textContent='Зарегистрировано — баланс 1000 ₽'; updateUI();
+    });
+  }
+
+  const btnDoLogin = $('#btnDoLogin');
+  if (btnDoLogin){
+    btnDoLogin.addEventListener('click', async ()=>{
+      const u = ($('#loginUser') && $('#loginUser').value.trim()) || '';
+      const p = ($('#loginPass') && $('#loginPass').value) || '';
+      if (!u || !p){ const am = $('#authMsg'); if (am) am.textContent='Введите логин и пароль'; return; }
+      users = loadUsers();
+      if (!users[u]){ const am = $('#authMsg'); if (am) am.textContent='Пользователь не найден'; return; }
+      const hash = await sha256Hex(p);
+      if (hash !== users[u].passwordHash){ const am = $('#authMsg'); if (am) am.textContent='Неверный пароль'; return; }
+      setSession(u); const am = $('#authMsg'); if (am) am.textContent='Вход выполнен'; updateUI();
+    });
+  }
+
+  const btnDeposit = $('#btn-deposit');
+  if (btnDeposit){
+    btnDeposit.addEventListener('click', ()=>{
+      const amt = Number($('#depositAmount') ? $('#depositAmount').value : 0);
+      const sess = getSession();
+      if (!sess){ alert('Нужно войти'); return; }
+      if (!amt || amt<=0){ alert('Введите сумму'); return; }
+      users = loadUsers();
+      users[sess.user].balance += amt;
+      saveUsers(users);
+      pushHistory({time:nowISO(), user: sess.user, action:'deposit', amount:amt, note:'пополнение'});
+      if ($('#depositAmount')) $('#depositAmount').value = '';
+      updateUI();
+    });
+  }
+
+  /* Navigation tabs (safe attach) */
+  $$('.tabbtn').forEach(btn=> btn.addEventListener('click', ()=>{
+    $$('.tabbtn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    openView(btn.dataset.target);
+  }));
+  function openView(t){
+    ['roulette','slots','hilo','history','profile'].forEach(name=>{
+      const el = $('#view-'+name);
+      if (el) el.style.display = (name === t) ? '' : 'none';
+    });
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  openView('roulette');
+
+  /* history render */
+  function renderHistory(){
+    const arr = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    const el = $('#historyLog');
+    if (!el) return;
+    if (!arr.length){ el.innerHTML = '<div class="muted">Пока нет записей.</div>'; return; }
+    el.innerHTML = arr.map(it=>{
+      const amount = it.amount ? (it.amount>0? '+'+fmtRub(it.amount): fmtRub(it.amount)) : '';
+      return `<div style="padding:8px 0;border-bottom:1px dashed rgba(255,255,255,0.04)"><div style="display:flex;justify-content:space-between"><div><b>${it.user}</b> — ${it.action.replace('_',' ')}</div><div style="font-weight:700">${amount}</div></div><div class="muted" style="font-size:12px">${it.time.split('T')[0]} ${it.note?('- '+it.note):''}</div></div>`;
+    }).join('');
+  }
+
+  /* wheel draw (safe) */
+  const rouletteNumbers = [
+    {n:0,color:'green'},{n:32,color:'red'},{n:15,color:'black'},{n:19,color:'red'},{n:4,color:'black'},
+    {n:21,color:'red'},{n:2,color:'black'},{n:25,color:'red'},{n:17,color:'black'},{n:34,color:'red'},
+    {n:6,color:'black'},{n:27,color:'red'},{n:13,color:'black'},{n:36,color:'red'},{n:11,color:'black'},
+    {n:30,color:'red'},{n:8,color:'black'},{n:23,color:'red'},{n:10,color:'black'},{n:5,color:'red'},
+    {n:24,color:'black'},{n:16,color:'red'},{n:33,color:'black'},{n:1,color:'red'},{n:20,color:'black'},
+    {n:14,color:'red'},{n:31,color:'black'},{n:9,color:'red'},{n:22,color:'black'},{n:18,color:'red'},
+    {n:29,color:'black'},{n:7,color:'red'},{n:28,color:'black'},{n:12,color:'red'},{n:35,color:'black'},
+    {n:3,color:'red'},{n:26,color:'black'}
+  ];
+
+  function drawWheelSVG(){
+    const svg = $('#wheel svg'); if(!svg) return;
+    const center = 110, r = 90, slice = 360 / rouletteNumbers.length;
+    svg.innerHTML = '';
+    const svgns = "http://www.w3.org/2000/svg";
+    const defs = document.createElementNS(svgns,'defs');
+    const grad = document.createElementNS(svgns,'radialGradient'); grad.setAttribute('id','bgGrad');
+    const s1 = document.createElementNS(svgns,'stop'); s1.setAttribute('offset','0%'); s1.setAttribute('stop-color','#071226');
+    const s2 = document.createElementNS(svgns,'stop'); s2.setAttribute('offset','100%'); s2.setAttribute('stop-color','#031018');
+    grad.appendChild(s1); grad.appendChild(s2); defs.appendChild(grad); svg.appendChild(defs);
+    const bg = document.createElementNS(svgns,'circle'); bg.setAttribute('cx',center); bg.setAttribute('cy',center); bg.setAttribute('r',r); bg.setAttribute('fill','url(#bgGrad)'); svg.appendChild(bg);
+
+    rouletteNumbers.forEach((item,i)=>{
+      const angle = -90 + slice*i;
+      const a1 = angle * Math.PI/180;
+      const a2 = (angle+slice) * Math.PI/180;
+      const x1 = center + Math.cos(a1)*r; const y1 = center + Math.sin(a1)*r;
+      const x2 = center + Math.cos(a2)*r; const y2 = center + Math.sin(a2)*r;
+      const path = document.createElementNS(svgns,'path');
+      const color = item.color==='red' ? '#520000' : item.color==='black' ? '#081018' : '#04323a';
+      const d = `M ${center} ${center} L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z`;
+      path.setAttribute('d',d); path.setAttribute('fill',color); svg.appendChild(path);
+      const angleMid = angle + slice/2; const rad = angleMid*Math.PI/180;
+      const tx = center + Math.cos(rad)*(r-32); const ty = center + Math.sin(rad)*(r-32);
+      const t = document.createElementNS(svgns,'text'); t.setAttribute('x',tx); t.setAttribute('y',ty);
+      t.setAttribute('fill', item.color==='red' ? '#ffb6b6' : item.color==='black' ? '#e6f6ff' : '#9ff3ff');
+      t.setAttribute('text-anchor','middle'); t.setAttribute('alignment-baseline','middle'); t.setAttribute('font-size','12'); t.setAttribute('font-weight','700'); t.textContent = item.n;
+      svg.appendChild(t);
+    });
+  }
+  drawWheelSVG();
+
+  /* roulette action (safe attach) */
+  let isSpinning = false;
+  const spinBtn = $('#spinBtn');
+  if (spinBtn){
+    spinBtn.addEventListener('click', ()=>{
+      if (isSpinning) return;
+      const sess = getSession();
+      if (!sess){ alert('Нужно войти'); return; }
+      const bet = Number($('#rouletteBet') ? $('#rouletteBet').value : 0);
+      const type = $('#rouletteType') ? $('#rouletteType').value : 'color';
+      const choiceRaw = $('#rouletteChoice') ? $('#rouletteChoice').value.trim().toLowerCase() : '';
+      if (!bet || bet<=0){ const m = $('#rouletteMsg'); if (m) m.textContent='Введите ставку'; return; }
+      users = loadUsers();
+      if (users[sess.user].balance < bet){ const m = $('#rouletteMsg'); if (m) m.textContent='Недостаточно средств'; return; }
+
+      const chosen = {type, raw:choiceRaw};
+      if (type==='number'){ const n = Number(choiceRaw); if (!Number.isInteger(n)||n<0||n>36){ if ($('#rouletteMsg')) $('#rouletteMsg').textContent='Введите число 0–36'; return; } chosen.number = n; }
+      else if (type==='color'){ if (!['red','black'].includes(choiceRaw)){ if ($('#rouletteMsg')) $('#rouletteMsg').textContent='Введите red или black'; return; } chosen.color = choiceRaw; }
+      else if (type==='odd'){ if (!['odd','even','нечёт','чёт','чет'].includes(choiceRaw)){ if ($('#rouletteMsg')) $('#rouletteMsg').textContent='Введите odd или even'; return; } chosen.odd = (choiceRaw.startsWith('o')||choiceRaw.startsWith('н'))?'odd':'even'; }
+
+      users[sess.user].balance -= bet; saveUsers(users); updateUI();
+
+      isSpinning = true;
+      const idx = Math.floor(Math.random()*rouletteNumbers.length); const result = rouletteNumbers[idx];
+      const sliceAngle = 360/rouletteNumbers.length;
+      const finalAngle = 360*(6 + Math.floor(Math.random()*3)) + (-90 - (sliceAngle*idx + sliceAngle/2));
+      const wheel = $('#wheel'); if (wheel){ wheel.style.transition='transform 4s cubic-bezier(.22,.9,.2,1)'; wheel.style.transform = `rotate(${finalAngle}deg)`; }
+      if ($('#rouletteMsg')) $('#rouletteMsg').textContent = 'Крутим...';
+
+      setTimeout(()=>{
+        let payout=0, won=false;
+        if (chosen.type==='number'){ if (result.n===chosen.number){ payout = bet*35; won=true; } }
+        else if (chosen.type==='color'){ if (result.color===chosen.color){ payout = bet*2; won=true; } }
+        else if (chosen.type==='odd'){ if (result.n!==0){ const parity=(result.n%2===0)?'even':'odd'; if (parity===chosen.odd){ payout = bet*2; won=true; } } }
+
+        if (won){
+          users = loadUsers();
+          users[sess.user].balance += payout; saveUsers(users);
+          if ($('#rouletteMsg')) $('#rouletteMsg').innerHTML = `<strong style="color:var(--accent-2)">Выпало ${result.n} (${result.color}) — выигрыш ${fmtRub(payout-bet)}</strong>`;
+          pushHistory({time:nowISO(), user: sess.user, action:'roulette_win', amount:payout-bet, note:`рез ${result.n}`});
+          flashWin();
+        } else {
+          if ($('#rouletteMsg')) $('#rouletteMsg').innerHTML = `<div class="muted">Выпало ${result.n} (${result.color}) — проигрыш ${fmtRub(bet)}</div>`;
+          pushHistory({time:nowISO(), user: sess.user, action:'roulette_lose', amount:-bet, note:`рез ${result.n}`});
+        }
+
+        setTimeout(()=>{ if (wheel){ wheel.style.transition='none'; wheel.style.transform = `rotate(${(-90 - (sliceAngle*idx + sliceAngle/2))}deg)`; setTimeout(()=> wheel.style.transition='',50); } },350);
+        isSpinning=false; updateUI(); renderHistory();
+      },4200);
+    });
+  }
+
+  /* slots */
+  const spinSlotsBtn = $('#spinSlots');
+  if (spinSlotsBtn){
+    spinSlotsBtn.addEventListener('click', ()=>{
+      const sess = getSession();
+      if (!sess){ alert('Нужно войти'); return; }
+      const bet = Number($('#slotBet') ? $('#slotBet').value : 0);
+      if (!bet || bet<=0){ if ($('#slotMsg')) $('#slotMsg').textContent='Введите ставку'; return; }
+      users = loadUsers();
+      if (users[sess.user].balance < bet){ if ($('#slotMsg')) $('#slotMsg').textContent='Недостаточно средств'; return; }
+      users[sess.user].balance -= bet; saveUsers(users); updateUI();
+
+      const r1 = $('#r1'), r2 = $('#r2'), r3 = $('#r3');
+      const slotSymbols = ['🍒','🍋','🍊','🍇','⭐','🔔','💎'];
+      function randomSlot(){ return slotSymbols[Math.floor(Math.random()*slotSymbols.length)]; }
+      const stop1 = randomSlot(), stop2 = randomSlot(), stop3 = randomSlot();
+      r1.textContent = r2.textContent = r3.textContent = '';
+      const anim = setInterval(()=>{ r1.textContent = slotSymbols[Math.floor(Math.random()*slotSymbols.length)]; r2.textContent = slotSymbols[Math.floor(Math.random()*slotSymbols.length)]; r3.textContent = slotSymbols[Math.floor(Math.random()*slotSymbols.length)]; },70);
+      setTimeout(()=> r1.textContent = stop1, 450);
+      setTimeout(()=> r2.textContent = stop2, 800);
+      setTimeout(()=> {
+        r3.textContent = stop3; clearInterval(anim);
+        let payout=0;
+        if (stop1===stop2 && stop2===stop3){ payout = bet*20; if ($('#slotMsg')) $('#slotMsg').textContent = `Три ${stop1}! Вы выиграли ${fmtRub(payout-bet)}`; }
+        else if (stop1===stop2||stop2===stop3||stop1===stop3){ payout = bet*2; if ($('#slotMsg')) $('#slotMsg').textContent = `Две одинаковых — выигрыш ${fmtRub(payout-bet)}`; }
+        else { if ($('#slotMsg')) $('#slotMsg').textContent = `Увы, проигрыш ${fmtRub(bet)}`; }
+        if (payout>0){ users = loadUsers(); users[sess.user].balance += payout; saveUsers(users); pushHistory({time:nowISO(), user: sess.user, action:'slots_win', amount:payout-bet, note:`sym ${stop1},${stop2},${stop3}`}); flashWin(); }
+        else pushHistory({time:nowISO(), user: sess.user, action:'slots_lose', amount:-bet, note:`sym ${stop1},${stop2},${stop3}`});
+        updateUI(); renderHistory();
+      },1150);
+    });
+  }
+
+  /* hilo */
+  const rollDiceBtn = $('#rollDice');
+  if (rollDiceBtn){
+    if ($('#hiloChoice')){
+      $('#hiloChoice').addEventListener('change', (e)=>{ const n = $('#hiloNumber'); if (n) n.style.display = e.target.value === 'exact' ? '' : 'none'; });
+    }
+    rollDiceBtn.addEventListener('click', ()=>{
+      const sess = getSession();
+      if (!sess){ alert('Нужно войти'); return; }
+      const bet = Number($('#hiloBet') ? $('#hiloBet').value : 0);
+      if (!bet || bet<=0){ if ($('#hiloMsg')) $('#hiloMsg').textContent='Введите ставку'; return; }
+      users = loadUsers();
+      if (users[sess.user].balance < bet){ if ($('#hiloMsg')) $('#hiloMsg').textContent='Недостаточно средств'; return; }
+      const choice = $('#hiloChoice') ? $('#hiloChoice').value : 'low';
+      const exact = Number($('#hiloNumber') ? $('#hiloNumber').value : 0);
+      if (choice==='exact' && (!exact||exact<1||exact>6)){ if ($('#hiloMsg')) $('#hiloMsg').textContent='Введите 1–6'; return; }
+      users[sess.user].balance -= bet; saveUsers(users); updateUI();
+      const diceFace = $('#diceFace'); if (diceFace) diceFace.textContent = '...';
+      setTimeout(()=>{
+        const roll = Math.floor(Math.random()*6)+1; if (diceFace) diceFace.textContent = roll;
+        let payout = 0;
+        if (choice==='low' && roll<=3) payout = bet*2;
+        else if (choice==='high' && roll>=4) payout = bet*2;
+        else if (choice==='exact' && roll===exact) payout = bet*6;
+        if (payout>0){ users = loadUsers(); users[sess.user].balance += payout; saveUsers(users); if ($('#hiloMsg')) $('#hiloMsg').textContent = `Выпало ${roll} — выигрыш ${fmtRub(payout-bet)}`; pushHistory({time:nowISO(), user: sess.user, action:'hilo_win', amount:payout-bet, note:`roll ${roll}`}); flashWin(); }
+        else { if ($('#hiloMsg')) $('#hiloMsg').textContent = `Выпало ${roll} — проигрыш ${fmtRub(bet)}`; pushHistory({time:nowISO(), user: sess.user, action:'hilo_lose', amount:-bet, note:`roll ${roll}`}); }
+        updateUI(); renderHistory();
+      },700);
+    });
+  }
+
+  /* small utilities */
+  function flashWin(){
+    const app = document.querySelector('.app'); if (app) app.animate([{opacity:1},{opacity:0.98},{opacity:1}],{duration:360,iterations:1});
+    const header = document.querySelector('.topbar'); let cx = innerWidth/2, cy = innerHeight/3;
+    if (header){ const r = header.getBoundingClientRect(); cx = r.left + r.width/2; cy = r.top + r.height/2; }
+    confettiBurst(cx, cy, 80);
+  }
+
+  /* enter shortcuts */
+  ['regUser','regPass'].forEach(id=> { const el = $('#'+id); if (el) el.addEventListener('keydown', (e)=>{ if (e.key==='Enter') { const b = $('#btnRegister'); if (b) b.click(); }}); });
+  ['loginUser','loginPass'].forEach(id=> { const el = $('#'+id); if (el) el.addEventListener('keydown', (e)=>{ if (e.key==='Enter') { const b = $('#btnDoLogin'); if (b) b.click(); }}); });
+
+  /* init */
+  drawWheelSVG();
+  updateUI();
+});
+</script>
+</body>
+</html>
